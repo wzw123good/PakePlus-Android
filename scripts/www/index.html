@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>感冒经方辨证选方[老吴专用工具]</title>
+<style>
+  :root{
+    --bg:#f7f2e9; --paper:#fffdf8; --ink:#2b2620; --sub:#6b6153;
+    --red:#b23a2e; --red-soft:#f3d9d4; --green:#3f6b54; --green-soft:#dcebe1;
+    --line:#e6dccb; --gold:#c9a24b; --shadow:0 6px 20px rgba(80,60,30,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+  }
+  /* 顶部导航 */
+  nav{
+    position:sticky; top:0; z-index:20; background:var(--paper);
+    border-bottom:1px solid var(--line); box-shadow:0 2px 10px rgba(80,60,30,.06);
+  }
+  .nav-inner{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;gap:6px;overflow-x:auto}
+  .nav-inner button{
+    border:0;background:transparent;font-size:15px;color:var(--sub);padding:8px 14px;
+    border-radius:10px;white-space:nowrap;cursor:pointer;
+  }
+  .nav-inner button.active{background:var(--red);color:#fff}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+  header.hero{text-align:center;padding:28px 16px 10px}
+  header.hero h1{font-size:26px;color:var(--red);letter-spacing:2px}
+  header.hero p{color:var(--sub);margin-top:8px;font-size:14px}
+  .banner{
+    margin:16px auto;max-width:960px;background:#fff4e5;border:1px solid #f0d9ad;
+    color:#8a5a17;border-radius:12px;padding:12px 16px;font-size:13.5px;
+  }
+  .view{display:none}
+  .view.active{display:block}
+
+  /* 步骤 */
+  .step-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+  .step-title{font-size:17px;font-weight:700;margin-bottom:4px}
+  .step-desc{color:var(--sub);font-size:13px;margin-bottom:14px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .opt{
+    border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 12px;
+    cursor:pointer;text-align:center;font-size:15px;transition:.15s;
+  }
+  .opt small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+  .opt.sel{border-color:var(--red);background:var(--red-soft)}
+  .opt:hover{border-color:var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
+  .btn-primary{background:var(--red);color:#fff}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{background:var(--green-soft);color:var(--green);border-radius:999px;padding:5px 12px;font-size:13px}
+
+  /* 结果 */
+  .result{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px}
+  .result h2{color:var(--red);font-size:22px;margin-bottom:6px}
+  .result .tagline{color:var(--sub);font-size:13px;margin-bottom:14px}
+  .block{margin-top:14px}
+  .block h3{font-size:14px;color:var(--green);margin-bottom:6px}
+  .formula{display:flex;flex-wrap:wrap;gap:8px}
+  .herb{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px}
+  .note{background:#fbf6ec;border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:13.5px;color:#5c4f36}
+  .warn{margin-top:16px;background:#fdecea;border-left:3px solid var(--red);padding:10px 12px;border-radius:8px;font-size:13px;color:#8a2b22}
+
+  /* 原文与剂量 */
+  .src{font-size:12.5px;color:var(--gold);margin:2px 0 8px}
+  .orig-text{font-family:"Noto Serif SC","Songti SC",serif;background:#fbf6ec;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:#5c4f36;line-height:1.85}
+  .dose-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;background:#fff;border-radius:8px;overflow:hidden}
+  .dose-table th,.dose-table td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  .dose-table th{color:var(--sub);font-weight:600;font-size:12.5px;background:#fbf7ef}
+  .dose-table tr:last-child td{border-bottom:0}
+  .dose-table td:nth-child(2){white-space:nowrap;color:#7a6d59}
+  .gram{color:var(--red);font-weight:600;white-space:nowrap}
+  .est{display:block;font-size:11.5px;color:var(--sub);font-weight:400}
+  .decoct{font-size:12.5px;color:var(--sub);margin-top:8px}
+  .basis{background:#f2f7f3;border-left:3px solid var(--green);border-radius:8px;padding:10px 12px;font-size:12.5px;color:#3f5b4c;margin-bottom:14px;line-height:1.8}
+  details.dose{margin-top:10px}
+  details.dose summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600;padding:6px 0;list-style:none}
+  details.dose summary::-webkit-details-marker{display:none}
+  details.dose summary::before{content:"▸ ";color:var(--gold)}
+  details.dose[open] summary::before{content:"▾ "}
+
+  /* 方剂图鉴 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;transition:.15s}
+  .card:hover{box-shadow:var(--shadow)}
+  .card h3{color:var(--red);font-size:17px;margin-bottom:6px}
+  .card .meta{font-size:12px;color:var(--gold);margin-bottom:8px}
+  .card p{font-size:13.5px;color:var(--ink)}
+  .card .formula{margin-top:10px}
+  .card .herb{font-size:12.5px;padding:4px 9px}
+  .hide{display:none}
+
+  /* 图表速查 */
+  .tree{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .tree h2{font-size:17px;color:var(--red);margin-bottom:10px}
+  .tree ul{list-style:none;padding-left:0}
+  .tree li{padding:5px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+  .tree li:last-child{border-bottom:0}
+  .tree .lead{color:var(--green);font-weight:600}
+  footer{max-width:960px;margin:0 auto;padding:20px 16px 40px;color:var(--sub);font-size:12.5px;text-align:center}
+  @media(max-width:520px){
+    header.hero h1{font-size:21px}
+    .opts{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <button class="active" data-view="wizard">辨证选方</button>
+    <button data-view="gallery">方剂图鉴</button>
+    <button data-view="tree">分支速查</button>
+    <button data-view="about">说明与免责</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>感冒经方辨证[老吴专用工具]</h1>
+  <p>依据所传「感冒治症简易图表」整理 · 交互式参考工具</p>
+</header>
+
+<div class="banner">
+  ⚠️ 本页面仅为图片资料的电子化整理，用于学习对照，<b>不构成诊断或处方建议</b>。中医讲究辨证论治，实际用药请由执业中医师面诊后开具；高烧不退、喘促、精神萎靡等情况请及时就医。
+</div>
+
+<!-- ============ 视图：辨证向导 ============ -->
+<section class="view active" id="view-wizard">
+  <div class="wrap">
+
+    <div class="step-card" id="step-main">
+      <div class="step-title">第 1 步 · 选择当前主要情况</div>
+      <div class="step-desc">以最突出的主诉为准，可在下一步补充伴随症状。</div>
+      <div class="opts" id="main-opts"></div>
+    </div>
+
+    <div class="step-card hide" id="step-sweat">
+      <div class="step-title">第 2 步 · 出汗情况</div>
+      <div class="step-desc">有汗 / 无汗是伤寒辨证的重要分界。</div>
+      <div class="opts" id="sweat-opts"></div>
+    </div>
+
+    <div class="step-card hide" id="step-thirst">
+      <div class="step-title">第 3 步 · 口渴与否</div>
+      <div class="step-desc">口渴、想喝凉水多偏热；口不渴多偏寒或水饮。</div>
+      <div class="opts" id="thirst-opts"></div>
+    </div>
+
+    <div class="step-card hide" id="step-phlegm">
+      <div class="step-title">第 4 步 · 痰 / 鼻涕颜色</div>
+      <div class="step-desc">黄稠多偏热，白清稀多偏寒。</div>
+      <div class="opts" id="phlegm-opts"></div>
+    </div>
+
+    <div class="step-card hide" id="step-extra">
+      <div class="step-title">第 5 步 · 伴随情况（可多选）</div>
+      <div class="step-desc">勾选符合的项目，用于识别特殊证型与加减。</div>
+      <div class="opts" id="extra-opts"></div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-match">查看推荐经方</button>
+        <button class="btn btn-ghost" id="btn-reset">重新选择</button>
+      </div>
+    </div>
+
+    <div id="result-area"></div>
+
+  </div>
+</section>
+
+<!-- ============ 视图：方剂图鉴 ============ -->
+<section class="view" id="view-gallery">
+  <div class="wrap">
+    <div class="basis">
+      <b>折算基准：</b>汉制 1 两 = 3.75 g；1 斤 = 16 两（60 g）；1 两 = 24 铢（1 铢 ≈ 0.156 g）。<br>
+      升、合、枚、个、方寸匕属容量或个数单位，按约数估称，误差较大，已在表中标注「估算」。<br>
+      原方一剂多为分次温服（如桂枝汤分三服、麦门冬汤日三夜一服），折算所得为<b>一剂总量</b>，不等于一次服用量。
+    </div>
+    <div class="step-desc" style="margin:6px 0 14px">点开卡片内的「原文与剂量折算」可查看原方条文、逐味用量与煎服法。标注「经典方」者为通行教材组成，供参考。</div>
+    <div class="grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- ============ 视图：分支速查 ============ -->
+<section class="view" id="view-tree">
+  <div class="wrap" id="tree-wrap"></div>
+</section>
+
+<!-- ============ 视图：说明 ============ -->
+<section class="view" id="view-about">
+  <div class="wrap">
+    <div class="tree">
+      <h2>资料来源</h2>
+      <p>本工具依据「感冒治症简易图表 / 经方卡片」整理，涵盖发烧、咳嗽、喉咙痛、鼻塞、头身痛、肠胃型感冒、经期感冒及感冒后遗症等分支，以及对应经方的辨证要点与组成。</p>
+    </div>
+    <div class="tree">
+      <h2>使用说明</h2>
+      <ul>
+        <li>「辨证选方」按主诉逐步勾选，程序对照原图分支给出参考方剂。</li>
+        <li>「方剂图鉴」可按方名查阅辨证要点、组成与加减备注。</li>
+        <li>「分支速查」以文字还原原图决策树，便于对照学习。</li>
+      </ul>
+    </div>
+    <div class="tree">
+      <h2>重要免责声明</h2>
+      <div class="warn">
+        1. 本表为民间流传的辨证整理，不能替代中医师面诊、舌脉合参与专业判断。<br>
+        2. 麻黄、桂枝、附子、细辛等药有严格适应证与禁忌，孕妇、儿童、老人、高血压、心脏病及体虚者尤须谨慎，切勿自行抓药服用。<br>
+        3. 若出现持续高热、喘促胸闷、呼吸困难、剧烈头痛、精神萎靡、脱水、婴幼儿/孕妇异常等情况，请立即线下就医或拨打急救电话。<br>
+        4. 方剂名称、组成与加减仅作资料留存，不构成用药指导。
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>本页面为离线单文件，数据内联于脚本中 · 仅供学习参考</footer>
+
+<script>
+/* ==================== 方剂数据库 ==================== */
+const FORMULAS = {
+  "guizhi": {
+    name:"桂枝汤", cat:"群方之祖 · 风寒表虚",
+    indication:"怕冷、怕风，流清鼻涕，微微出汗，全身肌肉骨节酸痛，吃饭没胃口，舌苔白腻；不论是否发烧。",
+    formula:["桂枝","白芍","生姜","炙甘草","红枣"],
+    source:"原图卡片 · 图表一/二/三",
+    note:"「有汗用桂枝汤，无汗用麻黄汤。」"
+  },
+  "mahuang": {
+    name:"麻黄汤", cat:"风寒表实 · 无汗",
+    indication:"特别怕冷，盖被仍不解寒，全身肌肉酸痛，身上无汗而发烧；风寒束表、表实无汗。",
+    formula:["麻黄","桂枝","苦杏仁","炙甘草"],
+    source:"原图卡片 · 图表一/三",
+    note:"与桂枝汤相对：表虚有汗用桂枝，表实无汗用麻黄。"
+  },
+  "xiaoqinglong": {
+    name:"小青龙汤", cat:"表寒里饮 · 寒咳",
+    indication:"体质寒湿，既有表寒又有里寒，里外怕冷；无汗、打喷嚏、流清鼻涕，咳嗽吐白色泡沫痰；体内有寒饮。无里热，不会口渴想喝凉水。",
+    formula:["麻黄","白芍","干姜","桂枝","五味子","半夏","细辛","炙甘草"],
+    source:"原图卡片 · 图表一/二/三",
+    note:"针对感冒引发的肺系寒饮咳嗽；若表证（恶寒发热头痛）不明显，可考虑射干麻黄汤。"
+  },
+  "daqinglong": {
+    name:"大青龙汤", cat:"外寒里热 · 高热",
+    indication:"高烧 39℃ 以上，一边怕冷一边发高烧，无汗、肌肉酸痛，且特别口渴、想喝凉水；外寒加内热。",
+    formula:["麻黄","杏仁","石膏","炙甘草","桂枝","生姜","大枣"],
+    source:"原图卡片 · 图表一/二/三",
+    note:"原图称对外感风寒导致的高烧效果较好，一般服用一天可见不错效果（仅为原图说法）。"
+  },
+  "mahaxinggan": {
+    name:"麻杏石甘汤", cat:"肺热咳喘 · 热证",
+    indication:"感染后已不怕冷，只剩高热、口渴等热证；发烧、咳喘、无汗、口渴，甚至发展为肺炎；痰黄、鼻涕黄。",
+    formula:["麻黄","苦杏仁","石膏","炙甘草"],
+    source:"原图卡片 · 图表一/二/三/四",
+    note:"肺热壅盛而见喘咳、黄痰黄涕。"
+  },
+  "gegen": {
+    name:"葛根汤", cat:"太阳经输不利 · 项背强",
+    indication:"以颈椎为主的疼痛：头痛、脖子发紧、后背疼痛、肩膀疼痛；可兼有轻微里热、口渴、咽喉疼痛。葛根辛凉，可生津、解肌、退热。",
+    formula:["葛根","麻黄","桂枝","白芍","生姜","炙甘草","大枣"],
+    source:"原图卡片 · 图表一/二/三",
+    note:"无汗而口渴、项背强者用之；有汗则多合桂枝汤意。"
+  },
+  "xiaochaihu": {
+    name:"小柴胡汤", cat:"半表半里 · 少阳证",
+    indication:"感冒由表入半表半里，正邪胶着：一会怕冷一会怕热，胃口不好，口苦咽干，心烦；女子月经期感冒亦宜本方加减。",
+    formula:["柴胡","半夏","黄芩","党参","生姜","炙甘草","大枣"],
+    source:"原图卡片 · 图表一/二/三",
+    note:"经期感冒一律使用小柴胡汤；若咳嗽加厚朴、杏仁，喉咙痛加葛根。"
+  },
+  "baihu": {
+    name:"白虎汤", cat:"阳明热证（经典方）",
+    indication:"发烧 + 有汗 + 口渴欲饮冷 + 怕热，属阳明热证。",
+    formula:["石膏","知母","炙甘草","粳米"],
+    source:"图表一注 1 · 附注 1",
+    note:"经典方组成，供参考；阳明气分大热，须由中医师辨证。"
+  },
+  "wulingsan": {
+    name:"五苓散", cat:"水湿内停 · 肠胃型（经典方）",
+    indication:"发烧、头痛、口渴想喝水，但一喝就吐，或伴有水样腹泻；肠胃型感冒、水饮停聚。",
+    formula:["猪苓","茯苓","白术","泽泻","桂枝"],
+    source:"图表一 · 附注 2a",
+    note:"经典方组成，供参考。"
+  },
+  "gegenqinlian": {
+    name:"葛根芩连汤", cat:"阳明湿热 · 热利（经典方）",
+    indication:"发烧 + 拉肚子，肛门有灼热感、粪便恶臭；阳明湿热证。肠病毒/手足口病可在医师指导下合五苓散。",
+    formula:["葛根","黄芩","黄连","炙甘草"],
+    source:"附注 2b / 2c",
+    note:"经典方组成，供参考；湿热下利。"
+  },
+  "mahuangfuzi": {
+    name:"麻黄附子细辛汤", cat:"少阴证 · 阳虚寒盛（经典方）",
+    indication:"鼻塞/头身痛/咳嗽/喉咙痛 + 无汗 + 口不渴 + 怕冷 + 四肢冰冷 + 疲累，属少阴证。",
+    formula:["麻黄","附子","细辛"],
+    source:"图表一/二/三注 · 附注 3",
+    note:"经典方组成，供参考。附子、细辛有毒性与禁忌，必须由医师炮制配伍，严禁自行服用。"
+  },
+  "sheganmahuang": {
+    name:"射干麻黄汤", cat:"寒饮喘咳 · 表证不明显（经典方）",
+    indication:"本为小青龙汤证，但表证（恶寒、发热、头痛）不明显，以寒饮咳喘为主。",
+    formula:["射干","麻黄","生姜","细辛","紫菀","款冬花","五味子","半夏","大枣"],
+    source:"图表二注 2 · 附注 6",
+    note:"经典方组成，供参考。"
+  },
+  "lingganjiangwei": {
+    name:"苓甘姜味辛夏仁汤", cat:"感冒后寒痰咳嗽（经典方）",
+    indication:"感冒退烧、表证已解后，咳嗽不愈，咳白痰（寒性）。",
+    formula:["茯苓","炙甘草","干姜","五味子","细辛","半夏","杏仁"],
+    source:"图表四",
+    note:"经典方组成，供参考。"
+  },
+  "qianjinweijing": {
+    name:"千金苇茎汤", cat:"感冒后热痰咳嗽（经典方）",
+    indication:"感冒退烧、表证已解后，咳嗽不愈，咳黄痰（热性）。",
+    formula:["芦根（苇茎）","薏苡仁","桃仁","冬瓜仁"],
+    source:"图表四",
+    note:"经典方组成，供参考。"
+  },
+  "maimendong": {
+    name:"麦门冬汤", cat:"津伤 · 干咳声哑（经典方）",
+    indication:"感冒后声音沙哑，或干咳、无痰；多属津液受伤。原图提示：平素晚睡、喜食煎炸烤物，或服用抗生素伤津者多见。",
+    formula:["麦门冬","半夏","人参","炙甘草","粳米","大枣"],
+    source:"图表四 · 附注 8",
+    note:"经典方组成，供参考。"
+  }
+};
+
+/* ==================== 原文条文与剂量折算 ==================== */
+/* 折算基准：汉制 1 两 = 3.75 g；1 斤 = 16 两；1 两 = 24 铢。
+   升 / 合 / 枚 / 个 为容量或个数，按约数估称，误差较大，仅供参考。 */
+const DOSE = {
+  guizhi:{
+    clause:"《伤寒论》第 12 条",
+    orig:"桂枝三两（去皮），芍药三两，甘草二两（炙），生姜三两（切），大枣十二枚（擘）。",
+    decoct:"上五味，㕮咀，以水七升，微火煮取三升，去滓，适寒温，服一升。服已须臾，啜热稀粥一升余，以助药力，温覆令一时许，遍身漐漐微似有汗者益佳。",
+    rows:[
+      ["桂枝","三两","11.25 g"],
+      ["芍药（白芍）","三两","11.25 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["生姜","三两","11.25 g"],
+      ["大枣","十二枚","约 36 g","1 枚约 3 g"]
+    ]
+  },
+  mahuang:{
+    clause:"《伤寒论》第 35 条",
+    orig:"麻黄三两（去节），桂枝二两（去皮），甘草一两（炙），杏仁七十个（去皮尖）。",
+    decoct:"上四味，以水九升，先煮麻黄减二升，去上沫，内诸药，煮取二升半，去滓，温服八合。覆取微似汗，不须啜粥。",
+    rows:[
+      ["麻黄","三两","11.25 g"],
+      ["桂枝","二两","7.5 g"],
+      ["甘草（炙）","一两","3.75 g"],
+      ["杏仁","七十个","约 21 g","1 个约 0.3 g"]
+    ]
+  },
+  xiaoqinglong:{
+    clause:"《伤寒论》第 40 条",
+    orig:"麻黄三两（去节），芍药三两，细辛三两，干姜三两，甘草三两（炙），桂枝三两（去皮），五味子半升，半夏半升（洗）。",
+    decoct:"上八味，以水一斗，先煮麻黄减二升，去上沫，内诸药，煮取三升，去滓，温服一升。",
+    rows:[
+      ["麻黄","三两","11.25 g"],
+      ["芍药（白芍）","三两","11.25 g"],
+      ["细辛","三两","11.25 g"],
+      ["干姜","三两","11.25 g"],
+      ["甘草（炙）","三两","11.25 g"],
+      ["桂枝","三两","11.25 g"],
+      ["五味子","半升","约 20 g","容量估算"],
+      ["半夏","半升","约 30 g","容量估算"]
+    ]
+  },
+  daqinglong:{
+    clause:"《伤寒论》第 38 条",
+    orig:"麻黄六两（去节），桂枝二两（去皮），甘草二两（炙），杏仁四十枚（去皮尖），生姜三两（切），大枣十枚（擘），石膏如鸡子大（碎）。",
+    decoct:"上七味，以水九升，先煮麻黄减二升，去上沫，内诸药，煮取三升，去滓，温服一升，取微似汗。",
+    rows:[
+      ["麻黄","六两","22.5 g","原方量偏大，现代多减量"],
+      ["桂枝","二两","7.5 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["杏仁","四十枚","约 12 g"],
+      ["生姜","三两","11.25 g"],
+      ["大枣","十枚","约 30 g"],
+      ["石膏","如鸡子大","约 45 g","按体积估算"]
+    ]
+  },
+  mahaxinggan:{
+    clause:"《伤寒论》第 63 条",
+    orig:"麻黄四两（去节），杏仁五十个（去皮尖），甘草二两（炙），石膏半斤（碎，绵裹）。",
+    decoct:"上四味，以水七升，煮麻黄减二升，去上沫，内诸药，煮取二升，去滓，温服一升。",
+    rows:[
+      ["麻黄","四两","15 g"],
+      ["杏仁","五十个","约 15 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["石膏","半斤（八两）","30 g"]
+    ]
+  },
+  gegen:{
+    clause:"《伤寒论》第 31 条",
+    orig:"葛根四两，麻黄三两（去节），桂枝二两（去皮），生姜三两（切），甘草二两（炙），芍药二两，大枣十二枚（擘）。",
+    decoct:"上七味，以水一斗，先煮麻黄、葛根减二升，去上沫，内诸药，煮取三升，去滓，温服一升。",
+    rows:[
+      ["葛根","四两","15 g"],
+      ["麻黄","三两","11.25 g"],
+      ["桂枝","二两","7.5 g"],
+      ["生姜","三两","11.25 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["芍药（白芍）","二两","7.5 g"],
+      ["大枣","十二枚","约 36 g"]
+    ]
+  },
+  xiaochaihu:{
+    clause:"《伤寒论》第 96 条",
+    orig:"柴胡半斤，黄芩三两，人参三两，甘草三两（炙），半夏半升（洗），生姜三两（切），大枣十二枚（擘）。",
+    decoct:"上七味，以水一斗二升，煮取六升，去滓再煎，取三升，温服一升，日三服。",
+    rows:[
+      ["柴胡","半斤（八两）","30 g"],
+      ["黄芩","三两","11.25 g"],
+      ["人参","三两","11.25 g","现代多以党参代之"],
+      ["甘草（炙）","三两","11.25 g"],
+      ["半夏","半升","约 30 g","容量估算"],
+      ["生姜","三两","11.25 g"],
+      ["大枣","十二枚","约 36 g"]
+    ]
+  },
+  baihu:{
+    clause:"《伤寒论》第 176 条",
+    orig:"知母六两，石膏一斤（碎），甘草二两（炙），粳米六合。",
+    decoct:"上四味，以水一斗，煮米熟汤成，去滓，温服一升，日三服。",
+    rows:[
+      ["知母","六两","22.5 g"],
+      ["石膏","一斤（十六两）","60 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["粳米","六合","约 60 g","容量估算"]
+    ]
+  },
+  wulingsan:{
+    clause:"《伤寒论》第 71 条",
+    orig:"猪苓十八铢（去皮），泽泻一两六铢，白术十八铢，茯苓十八铢，桂枝半两（去皮）。",
+    decoct:"上五味，捣为散，以白饮和服方寸匕，日三服。多饮暖水，汗出愈。",
+    rows:[
+      ["猪苓","十八铢","约 2.8 g"],
+      ["泽泻","一两六铢","约 4.7 g"],
+      ["白术","十八铢","约 2.8 g"],
+      ["茯苓","十八铢","约 2.8 g"],
+      ["桂枝","半两","约 1.9 g"],
+      ["合计","—","约 15 g","每服一方寸匕（约 6 g），日三服"]
+    ]
+  },
+  gegenqinlian:{
+    clause:"《伤寒论》第 34 条",
+    orig:"葛根半斤，甘草二两（炙），黄芩三两，黄连三两。",
+    decoct:"上四味，以水八升，先煮葛根减二升，内诸药，煮取二升，去滓，分温再服。",
+    rows:[
+      ["葛根","半斤（八两）","30 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["黄芩","三两","11.25 g"],
+      ["黄连","三两","11.25 g"]
+    ]
+  },
+  mahuangfuzi:{
+    clause:"《伤寒论》第 301 条",
+    orig:"麻黄二两（去节），细辛二两，附子一枚（炮，去皮，破八片）。",
+    decoct:"上三味，以水一斗，先煮麻黄减二升，去上沫，内诸药，煮取三升，去滓，温服一升，日三服。",
+    rows:[
+      ["麻黄","二两","7.5 g"],
+      ["细辛","二两","7.5 g","细辛用量宜慎，遵医嘱"],
+      ["附子（炮）","一枚","约 15 g","须先煎久煎，遵医嘱"]
+    ]
+  },
+  sheganmahuang:{
+    clause:"《金匮要略·肺痿肺痈咳嗽上气病脉证治》",
+    orig:"射干十三枚（一法三两），麻黄四两，生姜四两，细辛三两，紫菀三两，款冬花三两，五味子半升，大枣七枚，半夏大者八枚（洗）。",
+    decoct:"上九味，以水一斗二升，先煮麻黄两沸，去上沫，内诸药，煮取三升，分温三服。",
+    rows:[
+      ["射干","十三枚（一法三两）","约 9 g（11.25 g）","按三两折为 11.25 g"],
+      ["麻黄","四两","15 g"],
+      ["生姜","四两","15 g"],
+      ["细辛","三两","11.25 g"],
+      ["紫菀","三两","11.25 g"],
+      ["款冬花","三两","11.25 g"],
+      ["五味子","半升","约 20 g","容量估算"],
+      ["大枣","七枚","约 21 g"],
+      ["半夏","大者八枚","约 12 g","按个数估算"]
+    ]
+  },
+  lingganjiangwei:{
+    clause:"《金匮要略·痰饮咳嗽病脉证并治》",
+    orig:"茯苓四两，甘草三两，干姜三两，细辛三两，五味子半升，半夏半升，杏仁半升（去皮尖）。",
+    decoct:"上七味，以水一斗，煮取三升，去滓，温服半升，日三服。",
+    rows:[
+      ["茯苓","四两","15 g"],
+      ["甘草（炙）","三两","11.25 g"],
+      ["干姜","三两","11.25 g"],
+      ["细辛","三两","11.25 g"],
+      ["五味子","半升","约 20 g","容量估算"],
+      ["半夏","半升","约 30 g","容量估算"],
+      ["杏仁","半升","约 25 g","容量估算"]
+    ]
+  },
+  qianjinweijing:{
+    clause:"《金匮要略·肺痿肺痈咳嗽上气病脉证治》附方（《千金》苇茎汤）",
+    orig:"苇茎二升，薏苡仁半升，桃仁五十枚，瓜瓣半升。",
+    decoct:"上四味，以水一斗，先煮苇茎得五升，去滓，内诸药，煮取二升，服一升，再服当吐如脓。",
+    rows:[
+      ["苇茎（芦根）","二升","约 60 g","容量估算"],
+      ["薏苡仁","半升","约 30 g","容量估算"],
+      ["桃仁","五十枚","约 15 g","按个数估算"],
+      ["瓜瓣（冬瓜子）","半升","约 30 g","容量估算"]
+    ]
+  },
+  maimendong:{
+    clause:"《金匮要略·肺痿肺痈咳嗽上气病脉证治》",
+    orig:"麦门冬七升，半夏一升，人参三两，甘草二两，粳米三合，大枣十二枚。",
+    decoct:"上六味，以水一斗二升，煮取六升，温服一升，日三夜一服。",
+    rows:[
+      ["麦门冬","七升","约 420 g","原方量极大且分四服；现代临床多用 30–60 g"],
+      ["半夏","一升","约 60 g","容量估算"],
+      ["人参","三两","11.25 g"],
+      ["甘草（炙）","二两","7.5 g"],
+      ["粳米","三合","约 30 g","容量估算"],
+      ["大枣","十二枚","约 36 g"]
+    ]
+  }
+};
+Object.keys(DOSE).forEach(k=>{ if(FORMULAS[k]) Object.assign(FORMULAS[k], DOSE[k]); });
+
+/* 加减备注表 */
+const ADDONS = {
+  "guizhi-houpo-xingren": "桂枝汤 + 厚朴、杏仁（咳嗽：表虚有汗、白痰）",
+  "guizhi-gegen": "桂枝汤 + 葛根（有汗而项背/咽喉不适）",
+  "bizi-extra": "鼻塞严重另加：辛夷、苍术、石菖蒲",
+  "throat-severe": "严重咽喉痛（伴灼热感、如扁桃腺化脓）可再加：玄参、马勃、重楼",
+  "period": "女子月经期感冒一律以小柴胡汤加减；咳嗽加厚朴、杏仁，喉咙痛加葛根",
+  "houbizi-han": "后遗症 · 白鼻涕：桂枝汤 + 辛夷、石菖蒲、苍术、炮附子",
+  "houbizi-re": "后遗症 · 黄鼻涕：麻杏石甘汤 + 辛夷、石菖蒲、苍术、黄芩"
+};
+
+/* ==================== 向导状态 ==================== */
+const state = { main:null, sweat:null, thirst:null, phlegm:null, extra:[] };
+
+const MAIN_OPTS = [
+  {k:"fever", label:"发烧", desc:"以发热为主诉"},
+  {k:"cough", label:"咳嗽", desc:"可兼有发烧"},
+  {k:"throat", label:"喉咙痛", desc:"可兼有发烧"},
+  {k:"nose", label:"鼻塞 / 流涕", desc:"可兼有发烧"},
+  {k:"pain", label:"头、身痛", desc:"头痛、项背、肩背酸痛"},
+  {k:"gi", label:"肠胃型感冒", desc:"上吐下泻"},
+  {k:"period", label:"经期 / 忽冷忽热", desc:"月经期或少阳往来寒热"},
+  {k:"after", label:"感冒后遗症", desc:"已退烧、表证已解"}
+];
+const SWEAT_OPTS = [
+  {k:"you", label:"有汗", desc:"微微出汗或汗出"},
+  {k:"wu", label:"无汗", desc:"身上干燥、无汗"}
+];
+const THIRST_OPTS = [
+  {k:"ke", label:"口渴", desc:"口干、想喝水甚至喝凉水"},
+  {k:"buke", label:"口不渴", desc:"口不干、不想喝水"}
+];
+const PHLEGM_OPTS = [
+  {k:"huang", label:"黄痰 / 黄鼻涕", desc:"黄稠、偏热"},
+  {k:"bai", label:"白痰 / 白鼻涕", desc:"清稀、偏寒"},
+  {k:"none", label:"无痰 / 无鼻涕", desc:"或未注意"}
+];
+const EXTRA_OPTS = [
+  {k:"wure", label:"怕热、想喝凉水", desc:"阳明热象"},
+  {k:"sileng", label:"四肢冰冷、疲累", desc:"少阴阳虚征象"},
+  {k:"kejiao", label:"咳嗽", desc:"兼见咳嗽"},
+  {k:"houlong", label:"喉咙痛", desc:"兼见咽喉疼痛"},
+  {k:"xiangbei", label:"项背强紧", desc:"脖子、后背发紧酸痛"},
+  {k:"tuxie", label:"上吐 / 下泻", desc:"肠胃型表现"},
+  {k:"shouya", label:"声音沙哑 / 干咳无痰", desc:"后遗症津伤"},
+  {k:"bizi", label:"鼻塞明显", desc:"可论鼻塞加减"}
+];
+
+function renderOpts(containerId, opts, selected, onPick, multi){
+  const box = document.getElementById(containerId);
+  box.innerHTML = "";
+  opts.forEach(o=>{
+    const el = document.createElement("div");
+    el.className = "opt" + (multi ? (selected.includes(o.k)?" sel":"") : (selected===o.k?" sel":""));
+    el.innerHTML = `<span>${o.label}</span><small>${o.desc}</small>`;
+    el.onclick = ()=> onPick(o.k, el);
+    box.appendChild(el);
+  });
+}
+function syncSingle(boxId, opts, sel){
+  const box = document.getElementById(boxId);
+  [...box.children].forEach((el,i)=>el.classList.toggle("sel", opts[i].k===sel));
+}
+
+function initWizard(){
+  renderOpts("main-opts", MAIN_OPTS, state.main, k=>{
+    state.main=k; syncSingle("main-opts", MAIN_OPTS, state.main); advanceByMain();
+  });
+}
+
+function advanceByMain(){
+  // 特殊主诉直接简化分支
+  const special = ["gi","period","after"];
+  document.getElementById("step-sweat").classList.toggle("hide", special.includes(state.main));
+  document.getElementById("step-thirst").classList.toggle("hide", special.includes(state.main));
+  document.getElementById("step-phlegm").classList.toggle("hide", state.main==="period");
+  document.getElementById("step-extra").classList.remove("hide");
+  renderOpts("sweat-opts", SWEAT_OPTS, state.sweat, k=>{state.sweat=k;syncSingle("sweat-opts",SWEAT_OPTS,state.sweat);});
+  renderOpts("thirst-opts", THIRST_OPTS, state.thirst, k=>{state.thirst=k;syncSingle("thirst-opts",THIRST_OPTS,state.thirst);});
+  renderOpts("phlegm-opts", PHLEGM_OPTS, state.phlegm, k=>{state.phlegm=k;syncSingle("phlegm-opts",PHLEGM_OPTS,state.phlegm);});
+  renderOpts("extra-opts", EXTRA_OPTS, state.extra, (k,el)=>{
+    const i=state.extra.indexOf(k);
+    if(i>=0){state.extra.splice(i,1);el.classList.remove("sel");}
+    else{state.extra.push(k);el.classList.add("sel");}
+  }, true);
+}
+
+/* ==================== 辨证匹配规则 ==================== */
+function match(){
+  const m = state.main, sw=state.sweat, th=state.thirst, ph=state.phlegm, ex=state.extra;
+  const R = []; // {formulaId, reason, addons:[]}
+
+  const has = x=>ex.includes(x);
+
+  // 特殊证型优先（少阴）
+  if(has("sileng") && sw==="wu" && th==="buke"){
+    R.push({id:"mahuangfuzi", reason:"无汗、口不渴、怕冷并见四肢冰冷、疲累，属原图所标少阴证。", addons:["mahuangfuzi"]});
+  }
+  // 阳明大热
+  if(m==="fever" && sw==="you" && th==="ke" && has("wure")){
+    R.push({id:"baihu", reason:"发烧、有汗、口渴欲饮冷、怕热，属阳明热证。", addons:[]});
+  }
+
+  // 经期 / 少阳
+  if(m==="period"){
+    R.push({id:"xiaochaihu", reason:"半表半里、往来寒热，或女子月经期感冒。", addons:["period"]});
+    return finish(R);
+  }
+
+  // 肠胃型
+  if(m==="gi"){
+    if(has("tuxie") && th==="ke"){
+      R.push({id:"wulingsan", reason:"发烧头痛、口渴欲饮、饮入即吐或水泻，属水湿内停。", addons:[]});
+    }else{
+      R.push({id:"gegenqinlian", reason:"发热伴腹泻、肛门灼热、粪便恶臭，属阳明湿热。", addons:[]});
+    }
+    return finish(R);
+  }
+
+  // 后遗症
+  if(m==="after"){
+    if(has("shouya")){
+      R.push({id:"maimendong", reason:"退烧后声哑或干咳无痰，属津伤。", addons:[]});
+    }else if(ph==="huang"){
+      R.push({id:"qianjinweijing", reason:"表证解后咳嗽不愈、黄痰，属热性；若为黄鼻涕，可参见速查中麻杏石甘汤加减。", addons:[]});
+    }else if(ph==="bai"){
+      R.push({id:"lingganjiangwei", reason:"表证解后咳嗽不愈、白痰，属寒性；若为白鼻涕，可参见速查中桂枝汤加减。", addons:[]});
+    }else{
+      R.push({id:null, reason:"后遗症表现不明确：白痰/白鼻涕偏寒，黄痰/黄鼻涕偏热，声哑干咳属津伤，请结合「分支速查」鉴别。", addons:[]});
+    }
+    return finish(R);
+  }
+
+  // 通用分支表：依据主症 + 有汗无汗 + 口渴 + 痰涕颜色
+  const key = `${m}|${sw}|${th}|${ph}`;
+  const table = {
+    // 发烧 图表一
+    "fever|you|ke|huang":["mahaxinggan","发烧有汗、口渴、黄痰黄鼻涕。"],
+    "fever|you|buke|bai":["guizhi-houpo-xingren","发烧有汗、怕冷口不渴、白痰白鼻涕。"],
+    "fever|you|ke|none":["guizhi-gegen","发烧有汗、怕冷口渴、无明显痰涕。"],
+    "fever|you|buke|none":["guizhi","发烧有汗、怕冷口不渴。"],
+    "fever|wu|ke|huang":["daqinglong","发烧无汗、怕冷口渴、黄痰黄鼻涕，外寒里热。"],
+    "fever|wu|buke|bai":["xiaoqinglong","发烧无汗、怕冷口不渴、白痰白鼻涕，内有寒饮。"],
+    "fever|wu|ke|none":["gegen","发烧无汗、怕冷口渴。"],
+    "fever|wu|buke|none":["mahuang","发烧无汗、怕冷口不渴，表实寒。"],
+    // 咳嗽 图表二
+    "cough|you|ke|huang":["mahaxinggan","咳嗽有汗、口渴、黄痰。"],
+    "cough|you|buke|bai":["guizhi-houpo-xingren","咳嗽有汗、怕冷口不渴、白痰。"],
+    "cough|wu|ke|huang":["daqinglong","咳嗽无汗、怕冷口渴、黄痰。"],
+    "cough|wu|buke|bai":["xiaoqinglong","咳嗽无汗、怕冷口不渴、白痰。"],
+    // 喉咙痛 图表二
+    "throat|you|ke|huang":["mahaxinggan","咽喉痛有汗、咳嗽、黄痰黄鼻涕。"],
+    "throat|you|buke|none":["guizhi-gegen","咽喉痛有汗、怕冷、不咳嗽。"],
+    "throat|wu|ke|huang":["daqinglong","咽喉痛无汗、怕冷、咳嗽黄痰黄鼻涕。"],
+    "throat|wu|buke|none":["gegen","咽喉痛无汗、怕冷、不咳嗽。"],
+    // 鼻塞 图表三
+    "nose|you|ke|huang":["mahaxinggan","鼻塞有汗、口渴、黄鼻涕。"],
+    "nose|you|buke|bai":["guizhi","鼻塞有汗、怕冷口不渴、白鼻涕。"],
+    "nose|wu|ke|huang":["daqinglong","鼻塞无汗、怕冷口渴、黄鼻涕。"],
+    "nose|wu|buke|bai":["xiaoqinglong","鼻塞无汗、怕冷口不渴、白鼻涕。"],
+    // 头身痛 图表三
+    "pain|you|ke|none":["guizhi","头身痛有汗、怕冷口渴。"],
+    "pain|you|buke|none":["guizhi","头身痛有汗、怕冷口不渴。"],
+    "pain|wu|ke|none":["gegen","头身痛无汗、怕冷口渴，项背强者尤宜。"],
+    "pain|wu|buke|none":["mahuang","头身痛无汗、怕冷口不渴。"]
+  };
+
+  const hit = table[key];
+  if(hit){
+    let [fid, reason] = hit;
+    // 加减键映射回基础方
+    const addonMap = {
+      "guizhi-houpo-xingren":{base:"guizhi", addon:"guizhi-houpo-xingren"},
+      "guizhi-gegen":{base:"guizhi", addon:"guizhi-gegen"}
+    };
+    if(addonMap[fid]){
+      R.push({id:addonMap[fid].base, reason, addons:[addonMap[fid].addon]});
+    }else{
+      R.push({id:fid, reason, addons:[]});
+    }
+  }else{
+    R.push({id:null, reason:"当前组合在原图分支中未直接对应，请补充出汗、口渴、痰涕颜色后再判断，或参考「分支速查」。", addons:[]});
+  }
+
+  // 鼻塞加减
+  if(has("bizi")) R[R.length-1] && R[R.length-1].addons.push("bizi-extra");
+  if(has("houlong")) R[R.length-1] && R[R.length-1].addons.push("throat-severe");
+
+  finish(R);
+}
+
+/* 原文 + 折算表 */
+function doseHtml(f){
+  if(!f.rows) return "";
+  return `<div class="block"><h3>原文与剂量折算</h3>
+    ${f.clause?`<div class="src">${f.clause}</div>`:""}
+    <div class="orig-text">${f.orig||""}</div>
+    <table class="dose-table">
+      <thead><tr><th>药味</th><th>原方用量</th><th>现代折算（1 两 = 3.75 g）</th></tr></thead>
+      <tbody>${f.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="gram">${r[2]}</span>${r[3]?`<span class="est">${r[3]}</span>`:""}</td></tr>`).join("")}</tbody>
+    </table>
+    ${f.decoct?`<div class="decoct"><b>煎服法：</b>${f.decoct}</div>`:""}
+  </div>`;
+}
+
+function finish(R){
+  const area = document.getElementById("result-area");
+  if(!R.length){ area.innerHTML = ""; return; }
+  let html = `<div class="result"><div class="step-title">辨证参考结果</div>`;
+  R.forEach(r=>{
+    if(r.id && FORMULAS[r.id]){
+      const f = FORMULAS[r.id];
+      html += `<div class="block">
+        <h2>${f.name}</h2>
+        <div class="tagline">${f.cat} · 出处：${f.source}</div>
+        <p>${r.reason}</p>
+        <div class="block"><h3>辨证要点</h3><p>${f.indication}</p></div>
+        <div class="block"><h3>组成</h3><div class="formula">${f.formula.map(h=>`<span class="herb">${h}</span>`).join("")}</div></div>
+        ${doseHtml(f)}
+        ${f.note?`<div class="block note">${f.note}</div>`:""}
+        ${(r.addons||[]).length?`<div class="block"><h3>加减备注</h3>${r.addons.map(a=>`<div class="note" style="margin-top:6px">${ADDONS[a]||a}</div>`).join("")}</div>`:""}
+      </div>`;
+    }else{
+      html += `<div class="block note">${r.reason}</div>`;
+    }
+  });
+  html += `<div class="warn">以上仅为图表对照结果，不能作为自行用药依据；剂量折算仅供学习比对，请务必经执业中医师面诊辨证后处方。</div></div>`;
+  area.innerHTML = html;
+  area.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("btn-match").onclick = match;
+document.getElementById("btn-reset").onclick = ()=>{
+  state.main=null;state.sweat=null;state.thirst=null;state.phlegm=null;state.extra=[];
+  document.getElementById("result-area").innerHTML="";
+  ["step-sweat","step-thirst","step-phlegm","step-extra"].forEach(id=>document.getElementById(id).classList.add("hide"));
+  initWizard();
+};
+
+/* ==================== 图鉴渲染 ==================== */
+function renderGallery(){
+  const grid = document.getElementById("gallery-grid");
+  Object.values(FORMULAS).forEach(f=>{
+    const el = document.createElement("div");
+    el.className="card";
+    el.innerHTML = `
+      <h3>${f.name}</h3>
+      <div class="meta">${f.cat}</div>
+      <p>${f.indication}</p>
+      <div class="formula">${f.formula.map(h=>`<span class="herb">${h}</span>`).join("")}</div>
+      <details class="dose"><summary>原文与剂量折算</summary>
+        ${f.clause?`<div class="src">${f.clause}</div>`:""}
+        <div class="orig-text">${f.orig||""}</div>
+        <table class="dose-table">
+          <thead><tr><th>药味</th><th>原方</th><th>折算</th></tr></thead>
+          <tbody>${(f.rows||[]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="gram">${r[2]}</span>${r[3]?`<span class="est">${r[3]}</span>`:""}</td></tr>`).join("")}</tbody>
+        </table>
+        ${f.decoct?`<div class="decoct"><b>煎服法：</b>${f.decoct}</div>`:""}
+      </details>
+      <div class="note" style="margin-top:10px">${f.note}</div>
+      <div class="meta" style="margin-top:8px">出处：${f.source}</div>`;
+    grid.appendChild(el);
+  });
+}
+
+/* ==================== 分支速查 ==================== */
+const TREES = [
+  {t:"图表一 · 发烧", items:[
+    ["肠胃型感冒、上吐下泻","五苓散"],
+    ["有汗 · 咳嗽 · 口渴 · 黄痰黄鼻涕","麻杏石甘汤"],
+    ["有汗 · 咳嗽 · 怕冷口不渴 · 白痰白鼻涕","桂枝汤 + 厚朴 + 杏仁"],
+    ["有汗 · 无咳嗽 · 怕冷口渴","桂枝汤 + 葛根"],
+    ["有汗 · 无咳嗽 · 怕冷口不渴","桂枝汤"],
+    ["无汗 · 咳嗽 · 怕冷口渴 · 黄痰黄鼻涕","大青龙汤"],
+    ["无汗 · 咳嗽 · 怕冷口不渴 · 白痰白鼻涕","小青龙汤"],
+    ["无汗 · 无咳嗽 · 怕冷口渴","葛根汤"],
+    ["无汗 · 无咳嗽 · 怕冷口不渴","麻黄汤"],
+    ["女子经期感冒 / 忽冷忽热 + 恶心","小柴胡汤"],
+    ["注：有汗 + 口渴欲饮冷 + 怕热","白虎汤（阳明热证）"],
+    ["注：无汗 + 口不渴 + 怕冷 + 四肢冰冷 + 疲累","麻黄附子细辛汤（少阴证）"]
+  ]},
+  {t:"图表二 · 咳嗽 / 喉咙痛", items:[
+    ["咳嗽 · 有汗 · 口渴 · 黄痰","麻杏石甘汤"],
+    ["咳嗽 · 有汗 · 怕冷口不渴 · 白痰","桂枝汤 + 厚朴 + 杏仁"],
+    ["咳嗽 · 无汗 · 怕冷口渴 · 黄痰","大青龙汤"],
+    ["咳嗽 · 无汗 · 怕冷口不渴 · 白痰","小青龙汤"],
+    ["喉咙痛 · 有汗 · 咳嗽 · 黄痰黄鼻涕","麻杏石甘汤"],
+    ["喉咙痛 · 有汗 · 怕冷 · 不咳嗽","桂枝汤 + 葛根"],
+    ["喉咙痛 · 无汗 · 怕冷 · 咳嗽黄痰黄鼻涕","大青龙汤"],
+    ["喉咙痛 · 无汗 · 怕冷 · 不咳嗽","葛根汤"],
+    ["注：经期感冒","小柴胡汤；咳嗽加厚朴杏仁，喉咙痛加葛根"],
+    ["注：小青龙汤证但表证不明显","射干麻黄汤"],
+    ["注：咳嗽/喉咙痛 + 无汗 + 口不渴 + 怕冷 + 四肢冰冷 + 疲累","麻黄附子细辛汤"]
+  ]},
+  {t:"图表三 · 鼻塞 / 头身痛", items:[
+    ["鼻塞 · 有汗 · 口渴 · 黄鼻涕","麻杏石甘汤"],
+    ["鼻塞 · 有汗 · 怕冷口不渴 · 白鼻涕","桂枝汤"],
+    ["鼻塞 · 无汗 · 怕冷口渴 · 黄鼻涕","大青龙汤"],
+    ["鼻塞 · 无汗 · 怕冷口不渴 · 白鼻涕","小青龙汤"],
+    ["头身痛 · 有汗 · 怕冷口渴","桂枝汤"],
+    ["头身痛 · 有汗 · 怕冷口不渴","桂枝汤"],
+    ["头身痛 · 无汗 · 怕冷口渴","葛根汤"],
+    ["头身痛 · 无汗 · 怕冷口不渴","麻黄汤"],
+    ["注：鼻塞严重","另加辛夷 + 苍术 + 石菖蒲"],
+    ["注：经期感冒","小柴胡汤"],
+    ["注：鼻塞/头身痛 + 无汗 + 口不渴 + 怕冷 + 四肢冰冷 + 疲累","麻黄附子细辛汤"]
+  ]},
+  {t:"图表四 · 感冒后遗症（表证已解）", items:[
+    ["咳嗽不愈 · 白痰（寒性）","苓甘姜味辛夏仁汤"],
+    ["咳嗽不愈 · 黄痰（热性）","千金苇茎汤"],
+    ["声音沙哑 / 干咳 + 无痰","麦门冬汤"],
+    ["鼻塞流涕 · 白鼻涕（寒性）","桂枝汤 + 辛夷 + 石菖蒲 + 苍术 + 炮附子"],
+    ["鼻塞流涕 · 黄鼻涕（热性）","麻杏石甘汤 + 辛夷 + 石菖蒲 + 苍术 + 黄芩"]
+  ]},
+  {t:"附注 · 肠胃型与特殊加减", items:[
+    ["发烧 + 头痛 + 口渴欲饮 + 饮入即吐 / 水泻","五苓散"],
+    ["发烧 + 拉肚子（肛门灼热 + 恶臭）","葛根芩连汤（阳明湿热）"],
+    ["肠病毒 / 手足口病（经验效方）","葛根芩连汤 + 五苓散"],
+    ["严重咽喉痛（灼热、扁桃腺化脓）","另加玄参、马勃、重楼"],
+    ["咳嗽不愈（平素多痰饮体质）","结合痰色辨别寒热"],
+    ["声哑 / 干咳无痰（伤津）","多因晚睡、煎炸烤物或抗生素伤津，宜麦门冬汤一类"]
+  ]}
+];
+function renderTree(){
+  const wrap = document.getElementById("tree-wrap");
+  TREES.forEach(g=>{
+    const el = document.createElement("div");
+    el.className="tree";
+    el.innerHTML=`<h2>${g.t}</h2><ul>${g.items.map(i=>`<li><span class="lead">${i[0]}</span> → ${i[1]}</li>`).join("")}</ul>`;
+    wrap.appendChild(el);
+  });
+}
+
+/* ==================== 导航 ==================== */
+document.querySelectorAll(".nav-inner button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".nav-inner button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view-"+b.dataset.view).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+initWizard();
+renderGallery();
+renderTree();
+</script>
+</body>
+</html>
